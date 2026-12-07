@@ -1,0 +1,50 @@
+plugins {
+	id 'org.springframework.boot'
+}
+
+bootJar {
+	archiveBaseName = 'contatos'
+}
+
+bootRun {
+	systemProperty 'spring.profiles.active', System.getProperty('spring.profiles.active', 'local')
+}
+
+// cucumber-bom só é necessário neste módulo (testes de integração em Gherkin), não no root.
+dependencyManagement {
+	imports {
+		mavenBom 'io.cucumber:cucumber-bom:8.1.0'
+	}
+}
+
+dependencies {
+	// a classe @SpringBootApplication e @EnableFeignClients ficam aqui: precisam desses dois
+	// artefatos no próprio compile classpath (deps 'implementation' dos adapters não vazam
+	// compile-time pra quem os consome, só runtime).
+	implementation 'org.springframework.boot:spring-boot-starter'
+	implementation 'org.springframework.cloud:spring-cloud-starter-openfeign'
+
+	implementation project(':application')
+	implementation project(':common')
+	implementation project(':adapters:persistence')
+	implementation project(':adapters:web')
+	implementation project(':adapters:messageria')
+
+	// testes de integração (*IT, Cucumber) ficam todos centralizados aqui, um único contexto
+	// Spring completo (CucumberSpringConfiguration) pra todas as features; mesmo sourceSet
+	// `test`; `./gradlew test` já precisa de Docker neste módulo. adapters:persistence e
+	// adapters:web ficam só com unit test.
+	testImplementation testFixtures(project(':application'))
+	testImplementation testFixtures(project(':adapters:web'))
+	testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+	testImplementation 'com.fasterxml.jackson.core:jackson-databind'
+	testImplementation 'org.springframework.boot:spring-boot-testcontainers'
+	testImplementation 'org.testcontainers:testcontainers-junit-jupiter:2.0.5'
+	testImplementation 'org.testcontainers:testcontainers-postgresql:2.0.5'
+	testImplementation 'org.wiremock:wiremock-standalone:3.13.2'
+
+	testImplementation 'io.cucumber:cucumber-java'
+	testImplementation 'io.cucumber:cucumber-spring'
+	testImplementation 'io.cucumber:cucumber-junit-platform-engine'
+	testImplementation 'org.junit.platform:junit-platform-suite'
+}

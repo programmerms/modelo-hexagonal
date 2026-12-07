@@ -1,0 +1,4 @@
+rootProject.name = 'contatos'
+
+include 'application', 'common', 'configuration'
+include 'adapters:persistence', 'adapters:web', 'adapters:messageria'

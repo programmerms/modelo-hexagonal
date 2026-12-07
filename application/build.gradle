@@ -1,0 +1,14 @@
+plugins {
+	id 'java-library'
+	id 'java-test-fixtures'
+}
+
+dependencies {
+	implementation 'org.springframework:spring-context'
+
+	// api: Support classes (testFixtures) return InstancioApi<T>, consumidas por
+	// adapters:persistence e adapters:web — precisam do tipo Instancio também.
+	testFixturesApi 'org.instancio:instancio-junit:5.0.2'
+
+	testImplementation 'org.springframework.boot:spring-boot-starter-test'
+}

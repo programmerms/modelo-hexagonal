@@ -1,0 +1,27 @@
+plugins {
+	id 'java-library'
+	id 'java-test-fixtures'
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.compilerArgs += ['-Amapstruct.unmappedTargetPolicy=ERROR']
+}
+
+dependencies {
+	implementation project(':application')
+
+	implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+	implementation 'org.springframework.boot:spring-boot-starter-validation'
+	implementation 'org.springframework.cloud:spring-cloud-starter-openfeign'
+	implementation 'org.mapstruct:mapstruct:1.6.3'
+	annotationProcessor 'org.mapstruct:mapstruct-processor:1.6.3'
+	annotationProcessor 'org.projectlombok:lombok-mapstruct-binding:0.2.0'
+
+	// api: ContatoRequestSupport (testFixtures) retorna InstancioApi<ContatoRequest>,
+	// consumida pelo teste de integração do módulo configuration — precisa do tipo também.
+	testFixturesApi 'org.instancio:instancio-junit:5.0.2'
+
+	testImplementation testFixtures(project(':application'))
+	testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+	testImplementation 'com.fasterxml.jackson.core:jackson-databind'
+}

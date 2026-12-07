@@ -1,0 +1,8 @@
+spring:
+  application:
+    name: contatos
+  jpa:
+    open-in-view: false
+
+viacep:
+  url: ${VIACEP_URL:https://viacep.com.br/ws}
